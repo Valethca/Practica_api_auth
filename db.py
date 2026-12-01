@@ -1,15 +1,17 @@
 import mysql.connector
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 def get_connection():
     return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="",
-        database="academico"
+        host=os.getenv("DB_HOST", "localhost"),
+        user=os.getenv("DB_USER", "root"),
+        password=os.getenv("DB_PASSWORD", ""),
+        database=os.getenv("DB_NAME", "academico")
     )
-
 # ==================== CARRERAS ====================
-
 def listar_carreras_paginado(busqueda="", pagina=1, por_pagina=5):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -111,7 +113,6 @@ def eliminar_carrera(id):
         conn.close()
 
 # ==================== ESTUDIANTES ====================
-
 def listar_estudiantes_paginado(busqueda="", carrera_id="", pagina=1, por_pagina=5):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -199,3 +200,48 @@ def eliminar_estudiante(id):
     finally:
         cursor.close()
         conn.close()
+# ==================== FUNCIONES NUEVAS PARA API Y AUTH ====================
+def crear_usuario_db(username, password_hash, rol):
+    conn = get_connection()
+    cursor = conn.cursor()
+    sql = "INSERT INTO usuarios (username, password_hash, rol) VALUES (%s, %s, %s)"
+    cursor.execute(sql, (username, password_hash, rol))
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+def obtener_usuario_por_username(username):
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM usuarios WHERE username = %s", (username,))
+    usuario = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return usuario
+
+def listar_estudiantes_api():
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    sql = """
+        SELECT e.id, e.nombre, e.apellido, e.correo, e.carrera_id, c.nombre AS carrera
+        FROM estudiantes e
+        JOIN carreras c ON e.carrera_id = c.id
+        ORDER BY e.id DESC
+    """
+    cursor.execute(sql)
+    estudiantes = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return estudiantes
+
+def existe_correo_api(correo, excluir_id=None):
+    conn = get_connection()
+    cursor = conn.cursor()
+    if excluir_id:
+        cursor.execute("SELECT id FROM estudiantes WHERE correo = %s AND id != %s", (correo, excluir_id))
+    else:
+        cursor.execute("SELECT id FROM estudiantes WHERE correo = %s", (correo,))
+    existe = cursor.fetchone() is not None
+    cursor.close()
+    conn.close()
+    return existe
