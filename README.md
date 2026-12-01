@@ -6,13 +6,10 @@
 * **Fecha:** 30/11/2026
 
 # Práctica API REST con Autenticación JWT y Control de Roles
-
 API REST desarrollada con **Flask**, **MySQL** y **Flask-JWT-Extended** para la gestión de estudiantes con autenticación mediante tokens JWT con expiración de 30 minutos y autorización basada en roles (admin y editor).
-
 ## Usuarios de prueba registrados
 * Administrador: 'username': 'admin1' | 'password': '1234' | 'rol': 'admin'
 * Editor: 'username': 'editor1' | 'password': '1234' | 'rol': 'editor'
-
 ## Pasos de ejecución
 1. Clonar el repositorio y entrar a la carpeta del proyecto.
 2. Importar el archivo `academico.sql` en phpMyAdmin / MySQL.
